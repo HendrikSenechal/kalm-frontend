@@ -1,0 +1,280 @@
+@import 'tailwindcss';
+
+/* Soft white, with the twelve colours of the wheel as accents: a part of the
+   app has a tone (src/lib/tones.js), and the buttons, icons and bars in it
+   follow. Of each: the colour itself, what's readable on it, a tint, and a
+   version that's readable as text. All text has a contrast of at least 4.5.
+   "inline", so the utilities look at the nearest tone and not at the root's. */
+@theme inline {
+  --font-sans: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-shade: var(--shade);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --radius-card: 1.25rem;
+  --animate-rise: rise 0.25s ease-out;
+  --animate-breathe: breathe 8s ease-in-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+
+  @keyframes breathe {
+    50% {
+      transform: scale(1.12);
+    }
+  }
+}
+
+:root {
+  color-scheme: light;
+  --paper: #faf9f7;
+  --card: #ffffff;
+  --ink: #25211d;
+  --soft: #69645d;
+  --line: #e8e5e0;
+  --shade: #f1efeb;
+}
+
+:root[data-mode='dark'] {
+  color-scheme: dark;
+  --paper: #171614;
+  --card: #211f1d;
+  --ink: #f3f0ec;
+  --soft: #b5afa7;
+  --line: #3a3732;
+  --shade: #302d2a;
+}
+
+.tone-yellow {
+  --accent: #ffc700;
+  --on-accent: #1c1815;
+  --accent-soft: #fff6d6;
+  --accent-ink: #836600;
+}
+
+.tone-amber {
+  --accent: #ffa800;
+  --on-accent: #1c1815;
+  --accent-soft: #fff1d6;
+  --accent-ink: #8f5f00;
+}
+
+.tone-orange {
+  --accent: #ff7a00;
+  --on-accent: #1c1815;
+  --accent-soft: #ffead6;
+  --accent-ink: #a74f00;
+}
+
+.tone-coral {
+  --accent: #f4511e;
+  --on-accent: #1c1815;
+  --accent-soft: #fde3db;
+  --accent-ink: #b43d14;
+}
+
+.tone-red {
+  --accent: #d0321f;
+  --on-accent: #ffffff;
+  --accent-soft: #f7dedb;
+  --accent-ink: #b82e1b;
+}
+
+.tone-salmon {
+  --accent: #ff5c5c;
+  --on-accent: #1c1815;
+  --accent-soft: #ffe3e2;
+  --accent-ink: #b03a34;
+}
+
+.tone-lilac {
+  --accent: #d374ff;
+  --on-accent: #1c1815;
+  --accent-soft: #f8e9ff;
+  --accent-ink: #8e4fac;
+}
+
+.tone-purple {
+  --accent: #7b1aff;
+  --on-accent: #ffffff;
+  --accent-soft: #ebddff;
+  --accent-ink: #7b1aff;
+}
+
+:root,
+.tone-blue {
+  --accent: #114fa8;
+  --on-accent: #ffffff;
+  --accent-soft: #dbe5f2;
+  --accent-ink: #114fa8;
+}
+
+/* Not of the wheel: Google Calendar's Peacock, for the planner */
+.tone-peacock {
+  --accent: #039be5;
+  --on-accent: #1c1815;
+  --accent-soft: #d9f0fb;
+  --accent-ink: #046a9c;
+}
+
+.tone-teal {
+  --accent: #1096a9;
+  --on-accent: #1c1815;
+  --accent-soft: #d9eef1;
+  --accent-ink: #107281;
+}
+
+.tone-green {
+  --accent: #11a855;
+  --on-accent: #1c1815;
+  --accent-soft: #d9f1e4;
+  --accent-ink: #10783e;
+}
+
+.tone-mint {
+  --accent: #a6dfc1;
+  --on-accent: #1c1815;
+  --accent-soft: #f1faf5;
+  --accent-ink: #547263;
+}
+
+:root[data-mode='dark'] .tone-yellow {
+  --accent: #ffc700;
+  --on-accent: #1c1815;
+  --accent-soft: #4d4117;
+  --accent-ink: #ffc700;
+}
+
+:root[data-mode='dark'] .tone-amber {
+  --accent: #ffa800;
+  --on-accent: #1c1815;
+  --accent-soft: #543f16;
+  --accent-ink: #ffa800;
+}
+
+:root[data-mode='dark'] .tone-orange {
+  --accent: #ff7a00;
+  --on-accent: #1c1815;
+  --accent-soft: #563516;
+  --accent-ink: #ff8a1d;
+}
+
+:root[data-mode='dark'] .tone-coral {
+  --accent: #f4511e;
+  --on-accent: #1c1815;
+  --accent-soft: #542b1d;
+  --accent-ink: #f4825e;
+}
+
+:root[data-mode='dark'] .tone-red {
+  --accent: #d0321f;
+  --on-accent: #ffffff;
+  --accent-soft: #4b241d;
+  --accent-ink: #df7d72;
+}
+
+:root[data-mode='dark'] .tone-salmon {
+  --accent: #ff5c5c;
+  --on-accent: #1c1815;
+  --accent-soft: #55302d;
+  --accent-ink: #ff8782;
+}
+
+:root[data-mode='dark'] .tone-lilac {
+  --accent: #d374ff;
+  --on-accent: #1c1815;
+  --accent-soft: #4c3353;
+  --accent-ink: #d888ff;
+}
+
+:root[data-mode='dark'] .tone-purple {
+  --accent: #8830ff;
+  --on-accent: #ffffff;
+  --accent-soft: #3a2353;
+  --accent-ink: #b37bff;
+}
+
+:root[data-mode='dark'],
+:root[data-mode='dark'] .tone-blue {
+  --accent: #3d70b8;
+  --on-accent: #ffffff;
+  --accent-soft: #283242;
+  --accent-ink: #7c9ed0;
+}
+
+:root[data-mode='dark'] .tone-peacock {
+  --accent: #039be5;
+  --on-accent: #1c1815;
+  --accent-soft: #1a3a4a;
+  --accent-ink: #45b5ec;
+}
+
+:root[data-mode='dark'] .tone-teal {
+  --accent: #1096a9;
+  --on-accent: #1c1815;
+  --accent-soft: #1d3c3f;
+  --accent-ink: #4ab0bc;
+}
+
+:root[data-mode='dark'] .tone-green {
+  --accent: #11a855;
+  --on-accent: #1c1815;
+  --accent-soft: #1d402a;
+  --accent-ink: #45ba7a;
+}
+
+:root[data-mode='dark'] .tone-mint {
+  --accent: #a6dfc1;
+  --on-accent: #1c1815;
+  --accent-soft: #3c453e;
+  --accent-ink: #a6dfc1;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:not(:disabled),
+  summary,
+  label:has(input[type='checkbox'], input[type='radio']) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
+
+  /* iPhones zoom in on fields with smaller text */
+  input,
+  textarea,
+  select {
+    font-size: 1rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility input {
+  @apply w-full min-w-0 rounded-xl border border-line bg-card px-3 py-2.5 text-ink placeholder:text-soft/80 focus:border-accent-ink focus:outline-none;
+}
