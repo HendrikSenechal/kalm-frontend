@@ -1,9 +1,10 @@
-import { Check, Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import * as api from '../api/index.js';
 import { habitIcon } from '../lib/options.js';
 import { useSave } from '../lib/save.js';
-import { Badge, IconButton } from './ui.jsx';
 import { habitTone } from '../lib/tones.js';
+import TickButton from './tick-button.jsx';
+import { Badge, IconButton } from './ui.jsx';
 
 /**
  * A habit to tick off, or to count up to its target. `planned`: the same thing
@@ -38,18 +39,13 @@ export default function HabitRow({ habit, day, onRoutine, planned }) {
             <IconButton label={`One more: ${name}`} icon={Plus} disabled={busy} onClick={() => log(count + 1)} className="bg-accent-soft text-ink" />
           </div>
         ) : (
-          <button
-            type="button"
-            role="checkbox"
-            aria-checked={done}
-            aria-label={name}
+          <TickButton
+            label={name}
+            done={done}
             disabled={busy}
             // A routine's habit is done by going through the routine
             onClick={() => (habit.routineId && !done && onRoutine ? onRoutine(habit.routineId) : log(done ? 0 : 1))}
-            className={`flex size-11 shrink-0 items-center justify-center rounded-full border-2 transition ${done ? 'border-accent bg-accent text-on-accent' : 'border-line hover:border-accent'}`}
-          >
-            {done && <Check className="size-5" strokeWidth={3} />}
-          </button>
+          />
         )}
       </div>
     </li>

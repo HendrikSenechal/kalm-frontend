@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import useSWR from 'swr';
+import { bubbleStyle, nearestTo, stepFrom, toPieces, useWidth } from '../lib/chart.js';
 import { addDays, daysBetween, daysFrom, duration, shortDay, today, weekStart } from '../lib/dates.js';
 import { TONES } from '../lib/tones.js';
 import ScrollRow from './scroll-row.jsx';
@@ -63,21 +64,12 @@ export default function GoalChart() {
   const [period, setPeriod] = useState(14);
   const [hidden, setHidden] = useState(readHidden);
   const [active, setActive] = useState(null);
-  // Drawn at its real width, so the text is as big on a phone as on a computer
-  const [width, setWidth] = useState(320);
-  const box = useRef(null);
   const to = today();
   const weekly = period === WEEKLY;
   const from = weekly ? weekStart(addDays(to, 1 - period)) : addDays(to, 1 - period);
   const { data, error } = useSWR(`insights/goals?from=${from}&to=${to}`, { keepPreviousData: true });
   useEffect(() => localStorage.setItem(KEY, JSON.stringify(hidden)), [hidden]);
-  const ready = Boolean(data);
-  useEffect(() => {
-    if (!box.current) return undefined;
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(200, entry.contentRect.width)));
-    observer.observe(box.current);
-    return () => observer.disconnect();
-  }, [ready]);
+  const [box, width] = useWidth(Boolean(data));
 
   if (!data) return <Card><CardTitle>Next to your goals</CardTitle><Waiting error={error} /></Card>;
 
@@ -94,12 +86,8 @@ export default function GoalChart() {
   const known = lines.filter(({ points }) => points.length);
 
   const toggle = (key) => setHidden((old) => (old.includes(key) ? old.filter((other) => other !== key) : [...old, key]));
-  const point = (e) => {
-    const area = e.currentTarget.getBoundingClientRect();
-    const at = ((e.clientX - area.left) / area.width) * width;
-    setActive(days.reduce((best, day) => (Math.abs(x(day) - at) < Math.abs(x(best) - at) ? day : best)));
-  };
-  const step = (by) => setActive(days[Math.min(days.length - 1, Math.max(0, active === null ? days.length - 1 : days.indexOf(active) + by))]);
+  const point = (e) => setActive(nearestTo(e, width, days, x));
+  const step = (by) => setActive(stepFrom(days, active, by));
   const at = active && days.includes(active) ? shown.flatMap((line) => line.points.filter(({ day }) => day === active).map((found) => ({ ...line, ...found }))) : [];
   const title = (day) => (weekly ? `Week of ${shortDay(day)}` : shortDay(day));
 
@@ -149,27 +137,19 @@ export default function GoalChart() {
                 </g>
               ))}
               {active && <line x1={x(active)} x2={x(active)} y1={TOP} y2={HEIGHT - BOTTOM} className="stroke-soft" strokeDasharray="3 4" />}
-              {shown.map((line) => {
-                // A new piece of line after a day without anything known
-                const pieces = line.points.reduce((all, one, index) => {
-                  if (index && daysBetween(line.points[index - 1].day, one.day) === gap) all.at(-1).push(one);
-                  else all.push([one]);
-                  return all;
-                }, []);
-                return (
-                  <g key={line.key} className={line.tone} data-line={line.key}>
-                    {pieces.map((piece) => (piece.length > 1
-                      ? <polyline key={piece[0].day} points={piece.map(({ day, share }) => `${x(day)},${y(share)}`).join(' ')} fill="none" strokeWidth={2} strokeLinejoin="round" strokeLinecap={line.dash ? 'butt' : 'round'} strokeDasharray={line.dash} className={strokeOf(line)} />
-                      : <circle key={piece[0].day} cx={x(piece[0].day)} cy={y(piece[0].share)} r={3} className={fillOf(line)} />))}
-                  </g>
-                );
-              })}
+              {shown.map((line) => (
+                <g key={line.key} className={line.tone} data-line={line.key}>
+                  {toPieces(line.points, gap).map((piece) => (piece.length > 1
+                    ? <polyline key={piece[0].day} points={piece.map(({ day, share }) => `${x(day)},${y(share)}`).join(' ')} fill="none" strokeWidth={2} strokeLinejoin="round" strokeLinecap={line.dash ? 'butt' : 'round'} strokeDasharray={line.dash} className={strokeOf(line)} />
+                    : <circle key={piece[0].day} cx={x(piece[0].day)} cy={y(piece[0].share)} r={3} className={fillOf(line)} />))}
+                </g>
+              ))}
               {at.map((line) => <circle key={line.key} cx={x(active)} cy={y(line.share)} r={5} strokeWidth={2} className={`${line.tone} ${fillOf(line)} stroke-card`} />)}
               <text x={LEFT} y={HEIGHT - 4} className="fill-soft text-xs">{shortDay(from)}</text>
               <text x={width - RIGHT} y={HEIGHT - 4} textAnchor="end" className="fill-soft text-xs">{weekly ? 'This week' : 'Today'}</text>
             </svg>
             {active && (
-              <div className="pointer-events-none absolute top-0 z-1 w-max max-w-48 rounded-xl border border-line bg-card px-3 py-2 text-xs shadow-lg" style={x(active) > width / 2 ? { right: `${100 - (x(active) / width) * 100 + 3}%` } : { left: `${(x(active) / width) * 100 + 3}%` }}>
+              <div className="pointer-events-none absolute top-0 z-1 w-max max-w-48 rounded-xl border border-line bg-card px-3 py-2 text-xs shadow-lg" style={bubbleStyle(x(active), width)}>
                 <p className="font-bold">{title(active)}</p>
                 {at.map(({ key, label, text, tone, ...line }) => (
                   <p key={key} className={`${tone} flex items-center gap-1.5`}>

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { bubbleStyle, nearestTo, stepFrom, toPieces, useWidth } from '../lib/chart.js';
 import { daysBetween, shortDay } from '../lib/dates.js';
 
 const HEIGHT = 200;
@@ -16,33 +17,13 @@ const y = (value) => TOP + ((5 - value) / 4) * (HEIGHT - TOP - BOTTOM);
  */
 export default function LineChart({ from, to, points, markers = [], label, detail }) {
   const [active, setActive] = useState(null);
-  // Drawn at its real width, so the text is as big on a phone as on a computer
-  const [width, setWidth] = useState(320);
-  const box = useRef(null);
-  useEffect(() => {
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(200, entry.contentRect.width)));
-    observer.observe(box.current);
-    return () => observer.disconnect();
-  }, []);
+  const [box, width] = useWidth();
   const span = daysBetween(from, to);
   const x = (day) => LEFT + (daysBetween(from, day) / span) * (width - LEFT - RIGHT);
   const height = HEIGHT + markers.length * 18;
 
-  // A new piece of line after a missing day
-  const pieces = points.reduce((all, point, index) => {
-    if (index && daysBetween(points[index - 1].day, point.day) === 1) all.at(-1).push(point);
-    else all.push([point]);
-    return all;
-  }, []);
-
-  const pointAt = (clientX, area) => {
-    const at = ((clientX - area.left) / area.width) * width;
-    return points.reduce((best, point) => (Math.abs(x(point.day) - at) < Math.abs(x(best.day) - at) ? point : best), points[0]);
-  };
-  const step = (by) => {
-    const index = points.findIndex((point) => point === active);
-    setActive(points[Math.min(points.length - 1, Math.max(0, index < 0 ? points.length - 1 : index + by))]);
-  };
+  const point = (e) => setActive(nearestTo(e, width, points, ({ day }) => x(day)));
+  const step = (by) => setActive(stepFrom(points, active, by));
 
   return (
     <figure>
@@ -53,8 +34,8 @@ export default function LineChart({ from, to, points, markers = [], label, detai
           tabIndex={0}
           aria-label={`${label}, ${shortDay(from)} to ${shortDay(to)}. The table below has the numbers.`}
           className="block w-full touch-pan-y"
-          onPointerMove={(e) => setActive(pointAt(e.clientX, e.currentTarget.getBoundingClientRect()))}
-          onPointerDown={(e) => setActive(pointAt(e.clientX, e.currentTarget.getBoundingClientRect()))}
+          onPointerMove={point}
+          onPointerDown={point}
           onPointerLeave={(e) => e.pointerType === 'mouse' && setActive(null)}
           onBlur={() => setActive(null)}
           onKeyDown={(e) => {
@@ -69,7 +50,7 @@ export default function LineChart({ from, to, points, markers = [], label, detai
             </g>
           ))}
           {active && <line x1={x(active.day)} x2={x(active.day)} y1={TOP} y2={height - 6} className="stroke-soft" strokeDasharray="3 4" />}
-          {pieces.map((piece) => (piece.length > 1 ? (
+          {toPieces(points).map((piece) => (piece.length > 1 ? (
             <polyline key={piece[0].day} points={piece.map((point) => `${x(point.day)},${y(point.value)}`).join(' ')} fill="none" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" className="stroke-accent-ink" />
           ) : (
             <circle key={piece[0].day} cx={x(piece[0].day)} cy={y(piece[0].value)} r={4} className="fill-accent-ink" />
@@ -82,7 +63,7 @@ export default function LineChart({ from, to, points, markers = [], label, detai
           )))}
         </svg>
         {active && (
-          <div className="pointer-events-none absolute top-0 z-1 w-max max-w-44 rounded-xl bg-ink px-3 py-2 text-xs text-paper shadow-lg" style={x(active.day) > width / 2 ? { right: `${100 - (x(active.day) / width) * 100 + 3}%` } : { left: `${(x(active.day) / width) * 100 + 3}%` }}>
+          <div className="pointer-events-none absolute top-0 z-1 w-max max-w-44 rounded-xl bg-ink px-3 py-2 text-xs text-paper shadow-lg" style={bubbleStyle(x(active.day), width)}>
             <p className="font-bold">{shortDay(active.day)}</p>
             {detail(active).map((line) => <p key={line}>{line}</p>)}
           </div>

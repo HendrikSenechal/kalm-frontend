@@ -43,9 +43,9 @@ export function ConfirmProvider({ children }) {
   };
 
   return (
-    <ConfirmContext.Provider value={confirm}>
+    <ConfirmContext value={confirm}>
       {children}
       {question && <ConfirmDialog message={question.message} confirmLabel={question.confirmLabel} onAnswer={answer} />}
-    </ConfirmContext.Provider>
+    </ConfirmContext>
   );
 }
