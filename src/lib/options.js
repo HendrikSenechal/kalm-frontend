@@ -43,7 +43,7 @@ export function describeFrequency({ frequency, weekdays, every }) {
 
 // The screens the assistant can send you to
 export const SCREENS = {
-  '/': 'Today', '/plan': 'your plan', '/todo': 'your to-dos and goals', '/journal': 'your journal', '/track': 'Track', '/track/habits': 'your habits', '/track/routines': 'your routines', '/track/mood': 'your mood',
+  '/': 'Today', '/plan': 'your plan', '/todo': 'your to-dos and goals', '/todo/archive': 'your archive', '/journal': 'your journal', '/track': 'Track', '/track/report': 'your weekly report', '/track/habits': 'your habits', '/track/routines': 'your routines', '/track/mood': 'your mood',
   '/track/sleep': 'your sleep', '/track/meals': 'your meals', '/track/sports': 'your sports', '/track/friends': 'your friends',
   '/track/letting-go': 'letting go', '/track/notes': 'your notes', '/track/notes/ideas': 'your app ideas', '/track/notes/reading': 'your reading list', '/track/ideas': 'your app ideas', '/track/reading': 'your reading list', '/guide': 'your guide book', '/notifications': 'your notifications', '/settings': 'the settings',
 };

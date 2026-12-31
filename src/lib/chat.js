@@ -24,9 +24,12 @@ export function useChat() {
     const answer = await save(async () => api.upload('assistant/messages', { text: content, file: file && (await prepareFile(file)) }), { refresh: false });
     if (answer) {
       setFile(null);
-      await mutate('assistant/messages', (old) => ({ items: [...(old?.items ?? []), ...answer.items] }), { revalidate: false });
+      const actions = answer.items.flatMap(({ data }) => data.actions ?? []);
+      // An undo also changes the card of an earlier message
+      const revalidate = actions.some(({ state }) => state === 'undone');
+      await mutate('assistant/messages', (old) => ({ items: [...(old?.items ?? []), ...answer.items] }), { revalidate });
       // It may have changed anything
-      if (answer.items.some(({ data: { actions } }) => actions?.length)) mutate((key) => key !== 'assistant/messages');
+      if (actions.length) mutate((key) => key !== 'assistant/messages');
     } else {
       setText(content);
     }
