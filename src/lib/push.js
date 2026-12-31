@@ -8,7 +8,7 @@ import { showNotice } from './toast.js';
 // iPhone only from the app on the home screen.
 
 /** Whether this browser can get push notifications. */
-export const pushSupported = () =>
+const pushSupported = () =>
   'serviceWorker' in navigator &&
   'PushManager' in window &&
   'Notification' in window;

@@ -1,6 +1,6 @@
 // What the morning routine has you say. In plain, believable words on purpose:
 // big claims you don't believe can make a low day worse (Wood e.a., 2009).
-export const AFFIRMATIONS = [
+const AFFIRMATIONS = [
   // Worth
   'I matter, also on days when I get little done.',
   'I don\'t have to earn my place here.',
@@ -146,7 +146,7 @@ function read() {
 const write = (values) => localStorage.setItem(KEY, JSON.stringify(values));
 
 /** `count` out of `all` at random, without those in `not`. */
-export function pickRandom(all, count, not = []) {
+function pickRandom(all, count, not = []) {
   const left = all.filter((item) => !not.includes(item));
   return Array.from({ length: Math.min(count, left.length) }, () => left.splice(Math.floor(Math.random() * left.length), 1)[0]);
 }
