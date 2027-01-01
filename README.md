@@ -20,6 +20,9 @@ pnpm build    the site, in dist/
 
 To put it online: build, and upload what's in `dist/` (with `.htaccess`) to
 the subdomain's folder. It needs https, or push and installing won't work.
+Or as a container, with the `Dockerfile`: give `VITE_API_URL` when building, and
+it listens on port 8080. `docker/nginx.conf` has the same rules as `.htaccess`:
+change both.
 
 - `src/pages` the screens, `src/forms` what opens in a sheet, `src/components`
   the shared parts, `src/index.css` the colours for light and dark,

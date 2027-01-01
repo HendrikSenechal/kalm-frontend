@@ -1,0 +1,10 @@
+# Only what the build needs; never settings
+.git
+.env
+.env.*
+node_modules
+dist
+dev-dist
+*.log
+Dockerfile
+.dockerignore
