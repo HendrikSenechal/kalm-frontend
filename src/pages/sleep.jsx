@@ -6,12 +6,14 @@ import FormSheet from '../components/form-sheet.jsx';
 import { DateField } from '../components/day-picker.jsx';
 import { Button, Card, CardTitle, Empty, Group, NumberField, Page, ScalePicker, TextField, Waiting } from '../components/ui.jsx';
 import { useAuth } from '../contexts/auth.js';
-import { addDays, daysFrom, duration, hoursSlept, relativeDay, shortDay, today, weekday } from '../lib/dates.js';
+import { addDays, daysFrom, duration, hoursSlept, lateBy, relativeDay, shortDay, today, weekday } from '../lib/dates.js';
 import { toNumber, useForm, useSave } from '../lib/save.js';
 import { TONES } from '../lib/tones.js';
 
 const DAYS = 14;
 const MAX_HOURS = 10;
+// Later than this is late, as in the reminders
+const LEEWAY = 30;
 
 function NightForm({ night, onClose }) {
   const [values, set] = useForm({ day: night?.day ?? today(), bedtime: night?.bedtime ?? '', wakeTime: night?.wakeTime ?? '', score: night?.score ?? '', rested: night?.rested ?? null });
@@ -42,10 +44,16 @@ export default function Sleep() {
 
   if (!data) return <Waiting error={error} />;
 
-  const nights = data.items.map((night) => ({ ...night, hours: hoursSlept(night.bedtime, night.wakeTime) }));
+  const { workday, weekend } = user.settings.rhythm;
+  const nights = data.items.map((night) => ({
+    ...night,
+    hours: hoursSlept(night.bedtime, night.wakeTime),
+    late: lateBy(night.bedtime, (weekday(night.day) >= 6 ? weekend : workday).bed),
+  }));
+  const measured = nights.filter(({ late }) => late !== null);
+  const onTime = measured.filter(({ late }) => late <= LEEWAY).length;
   const known = nights.filter(({ hours }) => hours !== null);
   const average = known.length ? known.reduce((sum, { hours }) => sum + hours, 0) / known.length : null;
-  const { workday, weekend } = user.settings.rhythm;
 
   return (
     <Page tone={TONES.sleep} title="Sleep" back="/track" action={<Button small onClick={() => setForm({})}><Plus className="size-4" />Add</Button>}>
@@ -53,7 +61,7 @@ export default function Sleep() {
         <CardTitle>The last two weeks</CardTitle>
         {average === null ? <Empty>No nights yet. The morning check-in asks about them too.</Empty> : (
           <>
-            <p className="mb-4"><strong className="text-2xl">{duration(average)}</strong> <span className="text-soft">a night on average</span></p>
+            <p className="mb-4"><strong className="text-2xl">{duration(average)}</strong> <span className="text-soft">a night on average{measured.length > 0 && `, in bed on time ${onTime} of ${measured.length} nights`}</span></p>
             <ol className="flex h-32 items-end gap-1" aria-label="Hours slept a night">
               {daysFrom(from, DAYS).map((day) => {
                 const hours = nights.find((night) => night.day === day)?.hours ?? null;
@@ -78,7 +86,7 @@ export default function Sleep() {
                 <button type="button" onClick={() => setForm({ night })} className="flex min-h-14 w-full items-center justify-between gap-3 text-left">
                   <span>
                     <span className="block font-bold">{relativeDay(night.day)}</span>
-                    <span className="block text-sm text-soft">{night.bedtime ?? '?'} to {night.wakeTime ?? '?'}</span>
+                    <span className="block text-sm text-soft">{night.bedtime ?? '?'} to {night.wakeTime ?? '?'}{night.late > LEEWAY && ` · ${duration(night.late / 60)} late`}</span>
                   </span>
                   <span className="text-right text-sm">
                     <span className="block font-bold">{night.hours !== null && duration(night.hours)}</span>

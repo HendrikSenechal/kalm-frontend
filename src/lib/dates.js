@@ -46,6 +46,12 @@ export function hoursSlept(bedtime, wakeTime) {
   return ((minutes(wakeTime) - minutes(bedtime) + 1440) % 1440) / 60;
 }
 
+/** Minutes past the bedtime you chose, also over midnight; before it: below 0. */
+export function lateBy(bedtime, goal) {
+  const hours = hoursSlept(goal, bedtime);
+  return hours === null ? null : Math.round((hours > 12 ? hours - 24 : hours) * 60);
+}
+
 /** 7.5 as '7h 30m', 0.75 as '45m'. */
 export function duration(hours) {
   const total = Math.round(hours * 60);

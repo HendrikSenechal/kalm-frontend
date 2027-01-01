@@ -20,8 +20,8 @@ export default function WorkoutForm({ workout, day, type, onClose }) {
   const known = [...new Set([...(types?.items ?? ['running', 'cycling', 'walking', 'football']), ...(other ? [] : [values.type])])];
 
   const submit = async () => {
-    // Strava's own numbers are only shown
-    const { id, fromStrava: _FROM, heartRate: _RATE, elevation: _ELEVATION, ...body } = values;
+    // Garmin's own numbers are only shown
+    const { id, fromGarmin: _FROM, heartRate: _RATE, elevation: _ELEVATION, ...body } = values;
     body.minutes = toNumber(body.minutes);
     body.distanceKm = toNumber(body.distanceKm);
     if (await save(() => (id ? api.put(`workouts/${id}`, body) : api.post('workouts', body)), { done: 'Saved' })) onClose();
@@ -33,11 +33,11 @@ export default function WorkoutForm({ workout, day, type, onClose }) {
       title={workout ? 'Workout' : 'Add a workout'}
       onClose={onClose}
       onSubmit={submit}
-      onDelete={workout && !workout.fromStrava && (async () => (await save(() => api.remove(`workouts/${workout.id}`), { done: 'Deleted' })) && onClose())}
+      onDelete={workout && !workout.fromGarmin && (async () => (await save(() => api.remove(`workouts/${workout.id}`), { done: 'Deleted' })) && onClose())}
       deleteMessage="Delete this workout?"
       busy={busy}
     >
-      {workout?.fromStrava && <p className="text-sm text-soft">From Strava. Type, time and distance follow Strava; how it felt and your notes are yours.</p>}
+      {workout?.fromGarmin && <p className="text-sm text-soft">From Garmin. Day, time and distance follow Garmin; the sport, how it felt and your notes are yours.</p>}
       <Choice
         options={[...known.map((name) => ({ value: name, label: capital(name) })), { value: OTHER, label: 'Other' }]}
         value={other ? OTHER : values.type}

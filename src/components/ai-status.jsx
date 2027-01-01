@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import useSWR from 'swr';
-import { Bot, Database, RefreshCw } from 'lucide-react';
+import { Bot, Database, RefreshCw, Watch } from 'lucide-react';
 import * as api from '../api/index.js';
+import { useAuth } from '../contexts/auth.js';
+import { today } from '../lib/dates.js';
+import { keyState } from '../lib/garmin-key.js';
 import { useSave } from '../lib/save.js';
 import FoldCard from './fold-card.jsx';
 import { Button, ErrorMessage } from './ui.jsx';
@@ -21,7 +24,8 @@ const STATES = {
 const clock = (iso) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
 /**
- * Whether the database and each AI model work. A check is a tiny request that
+ * Whether the database and each AI model work, and until when the key for
+ * Garmin does. A check is a tiny request that
  * counts for the free limits, so only on opening this card or on asking.
  */
 export default function AiStatusCard() {
@@ -31,6 +35,7 @@ export default function AiStatusCard() {
 function AiStatus() {
   const { data, error: loadError, isLoading, mutate } = useSWR('status', { revalidateOnFocus: false, revalidateOnReconnect: false });
   const { save, busy } = useSave();
+  const garminKey = keyState(useAuth().user.settings.garminKeyExpires, today());
   const [checked, setChecked] = useState(false);
   const refresh = () => save(async () => {
     await mutate(api.get('status?refresh=true'), { revalidate: false });
@@ -65,6 +70,16 @@ function AiStatus() {
             </li>
           );
         })}
+        {data && garminKey && (
+          <li className="flex items-start gap-3 py-3 last:pb-0">
+            <Watch className="mt-0.5 size-5 shrink-0 text-soft" />
+            <div className="min-w-0 grow">
+              <p className="font-bold">Garmin key</p>
+              <p className="text-sm text-soft">{garminKey.hint}</p>
+            </div>
+            <p className="flex shrink-0 items-center gap-2 text-sm font-bold"><span aria-hidden="true" className={`size-2.5 rounded-full ${garminKey.dot} bg-accent`} />{garminKey.label}</p>
+          </li>
+        )}
       </ul>
     </>
   );

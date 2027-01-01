@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import useSWR from 'swr';
-import { ChevronRight, Dumbbell, MessageCircleHeart, PauseCircle } from 'lucide-react';
+import { ChevronRight, Dumbbell, MessageCircleHeart, PauseCircle, TriangleAlert } from 'lucide-react';
 import * as api from '../api/index.js';
 import { DayPart, DayRows } from '../components/day-part.jsx';
 import DueSoon from '../components/due-soon.jsx';
@@ -20,6 +20,7 @@ import GoalForm from '../forms/goal-form.jsx';
 import PlannerForm from '../forms/planner-form.jsx';
 import TodoForm from '../forms/todo-form.jsx';
 import { dayRows } from '../lib/day-parts.js';
+import { keyState } from '../lib/garmin-key.js';
 import { capital, TIMES_OF_DAY } from '../lib/options.js';
 import { useNow } from '../lib/now.js';
 import { toFormItem } from '../lib/planner.js';
@@ -59,6 +60,17 @@ export default function Today() {
           <PauseCircle className="size-6 shrink-0 text-soft" />
           <p className="min-w-0 grow">You're on a pause. Nothing is asked and nothing counts as missed.</p>
           <Button small busy={busy} onClick={() => save(() => api.remove('users/me/pause'))}>Resume</Button>
+        </Card>
+      )}
+
+      {keyState(user.settings.garminKeyExpires, day)?.expired && (
+        <Card as={Link} to="/settings#garmin" className="tone-red flex items-center gap-3 border-transparent! bg-accent-soft!">
+          <Badge icon={TriangleAlert} />
+          <span className="min-w-0 grow">
+            <span className="block font-bold">Your Garmin key has expired</span>
+            <span className="block text-sm">New workouts and nights don't come in until you make a new one.</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0" />
         </Card>
       )}
 

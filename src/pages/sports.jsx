@@ -18,7 +18,7 @@ export default function Sports() {
   const to = today();
   const from = { week: weekStart(to), month: addDays(to, -29), year: addDays(to, -364) }[period];
   const { data, error } = useSWR(`workouts?from=${from}&to=${to}`, { keepPreviousData: true });
-  const { data: strava } = useSWR('strava');
+  const { data: garmin } = useSWR('garmin');
   const { save, busy } = useSave();
 
   if (!data) return <Waiting error={error} />;
@@ -37,10 +37,10 @@ export default function Sports() {
         <p><strong className="block text-2xl">{duration(rows.reduce((sum, { minutes }) => sum + minutes, 0) / 60)}</strong><span className="text-sm text-soft">moving</span></p>
         <p><strong className="block text-2xl">{Math.round(distance * 10) / 10}</strong><span className="text-sm text-soft">km</span></p>
       </Card>
-      {strava?.connected && (
-        <Button small variant="soft" busy={busy} onClick={() => save(() => api.post('strava/sync'))}>
+      {garmin?.connected && (
+        <Button small variant="soft" busy={busy} onClick={() => save(() => api.post('garmin/sync'))}>
           {!busy && <RefreshCw className="size-4" />}
-          Get new workouts from Strava
+          Get new workouts from Garmin
         </Button>
       )}
       {rows.length ? (
@@ -52,7 +52,7 @@ export default function Sports() {
                   <Badge icon={sportIcon(workout.type)} quiet />
                   <span className="min-w-0 grow">
                     <span className="block font-bold wrap-break-word">{capital(workout.type)}{workout.footballKind && <span className="font-normal text-soft">, {workout.footballKind}</span>}</span>
-                    <span className="block text-sm text-soft">{relativeDay(workout.day)}, {workout.time}{workout.fromStrava && ' · Strava'}</span>
+                    <span className="block text-sm text-soft">{relativeDay(workout.day)}, {workout.time}{workout.fromGarmin && ' · Garmin'}</span>
                   </span>
                   <span className="shrink-0 text-right text-sm">
                     <span className="block font-bold">{duration(workout.minutes / 60)}</span>

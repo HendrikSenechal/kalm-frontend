@@ -7,11 +7,22 @@ import { Button, Waiting } from './ui.jsx';
 
 /**
  * Last night's sleep score, or that there is none. `onDone` when either is
- * answered; `trial` saves nothing.
+ * answered; `trial` saves nothing. Garmin is asked for a score that isn't
+ * there yet.
  */
 export default function SleepScore({ day, trial = false, onDone }) {
-  const { data, error } = useSWR(`sleep?from=${day}&to=${day}`);
-  return data ? <ScoreForm day={day} night={trial ? undefined : data.items[0]} trial={trial} onDone={onDone} /> : <Waiting error={error} />;
+  const { data, error, mutate } = useSWR(`sleep?from=${day}&to=${day}`);
+  const { data: garmin } = useSWR('garmin');
+  const score = data?.items[0]?.score ?? null;
+  const asks = !trial && data && score === null && garmin?.connected;
+  // Without an answer you fill it in yourself
+  useSWR(asks ? ['garmin-night', day] : null, async () => {
+    await api.post('garmin/sync');
+    await mutate();
+    return true;
+  }, { revalidateOnFocus: false, revalidateOnReconnect: false, shouldRetryOnError: false });
+
+  return data ? <ScoreForm key={score} day={day} night={trial ? undefined : data.items[0]} trial={trial} onDone={onDone} /> : <Waiting error={error} />;
 }
 
 function ScoreForm({ day, night, trial, onDone }) {

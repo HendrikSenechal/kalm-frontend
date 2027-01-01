@@ -12,7 +12,7 @@ import PasswordSection from '../components/settings/password-section.jsx';
 import PauseCard from '../components/settings/pause-card.jsx';
 import ProfileSection from '../components/settings/profile-section.jsx';
 import RhythmSection from '../components/settings/rhythm-section.jsx';
-import StravaCard from '../components/settings/strava-card.jsx';
+import GarminCard from '../components/settings/garmin-card.jsx';
 import TargetsSection from '../components/settings/targets-section.jsx';
 import WeekSection from '../components/settings/week-section.jsx';
 import { Button, Page } from '../components/ui.jsx';
@@ -41,7 +41,7 @@ export default function Settings() {
       <NotificationsSection settings={settings} />
       <ContactsSection emergencyContacts={settings.emergencyContacts} />
       <CalendarCard settings={settings} />
-      <StravaCard />
+      <GarminCard />
       <PauseCard pauses={settings.pauses} />
       <PasswordSection />
       <Button variant="soft" onClick={logout}><LogOut className="size-5" />Sign out</Button>
